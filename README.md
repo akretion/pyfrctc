@@ -16,6 +16,10 @@ This library is published under the [GNU Lesser General Public License v2.1](htt
 
 ## Changelog
 
+* version 0.27 dated 2026-12-03
+
+  * Fix method search_flows(): all values for flowTypes are allowed
+
 * version 0.26 dated 2026-11-23
 
   * Restore compatibility with Python 3.10 and lower (was broken in release 0.25)

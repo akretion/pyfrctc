@@ -917,11 +917,23 @@ def search_flows(
         flow_type_values = [
             "CustomerInvoice",
             "SupplierInvoice",
-            "StateInvoice",
             "CustomerInvoiceLC",
             "SupplierInvoiceLC",
             "StateCustomerInvoiceLC",
             "StateSupplierInvoiceLC",
+            "AggregatedCustomerTransactionReport",
+            "UnitaryCustomerTransactionReport",
+            "AggregatedCustomerPaymentReport",
+            "UnitaryCustomerPaymentReport",
+            "UnitarySupplierTransactionReport",
+            "MultiFlowReport",
+            "StateCustomerInvoice",
+            "StateSupplierInvoice",
+            "StateTransactionReport",
+            "StateTransactionReportLC",
+            "StatePaymentReport",
+            "StatePaymentReportLC",
+            "Undefined",
         ]  # LC = Life Cycle
         if isinstance(flow_type, list):
             for flow_type_value in flow_type:
