@@ -16,6 +16,10 @@ This library is published under the [GNU Lesser General Public License v2.1](htt
 
 ## Changelog
 
+* version 0.28 dated 2026-12-13
+
+  * Fix in method get_directory_lines_parsed() on disabled directory lines with routing code (they don't have the same data structure as active directory lines with routing code).
+
 * version 0.27 dated 2026-12-03
 
   * Fix method search_flows(): all values for flowTypes are allowed

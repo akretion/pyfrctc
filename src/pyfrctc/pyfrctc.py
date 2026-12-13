@@ -679,9 +679,18 @@ def get_directory_lines_parsed(
         else:
             state = "disabled"
 
-        if "routingCode" in vals:
-            type = "routing_code"
-            routing_dict = vals["routingCode"]
+        if vals.get("routingCode") or vals.get("routingIdentifier"):
+            # a disabled dir line with routing code looks like this:
+            # vals = {
+            #    'addressingIdentifier': '775558968_77555896800019_01',
+            #    'directoryLineStatus': 'Disabled',
+            #    'platformType': 'WK',
+            #    'siren': '775558968',
+            #    'siret': '77555896800019',
+            #    'routingIdentifier': '01'}
+            # There is no "routingCode" sub-dict
+            dir_type = "routing_code"
+            routing_dict = vals.get("routingCode", {})
             if not isinstance(routing_dict, dict):
                 raise RuntimeError(
                     f"routingCode must be a dict in directory line {identifier}"
@@ -695,7 +704,9 @@ def get_directory_lines_parsed(
                     "Key 'addressingSuffix' should not be present in routing "
                     f"directory line {identifier}"
                 )
-            routing_code = routing_dict.get("routingIdentifier")
+            routing_code = routing_dict.get("routingIdentifier") or vals.get(
+                "routingIdentifier"
+            )
             if not routing_code:
                 raise RuntimeError(
                     f"Missing 'routingIdentifier' in directory line {identifier}"
@@ -707,17 +718,13 @@ def get_directory_lines_parsed(
             if filter_out_factures_publiques and routing_code == "FACTURES_PUBLIQUES":
                 continue
             routing_code_name = routing_dict.get("routingCodeName")
-            if not routing_code_name:
+            if not isinstance(routing_code_name, (str, type(None))):
                 raise RuntimeError(
-                    f"Missing 'routingCodeName' in directory line {identifier}"
-                )
-            if not isinstance(routing_code_name, str):
-                raise RuntimeError(
-                    f"routingCodeName must be a string in directory line "
+                    f"routingCodeName must be a string or None in directory line "
                     f"{identifier}"
                 )
             routing_id_type = routing_dict.get("routingIdentifierType")
-            if routing_id_type != "0224":
+            if routing_id_type and routing_id_type != "0224":
                 raise RuntimeError(
                     f"routingIdentifierType has value {routing_id_type} "
                     f"in directory line {identifier} (expected value is '0224')"
@@ -738,7 +745,7 @@ def get_directory_lines_parsed(
             expected_identifier = f"{siren}_{dir_siret}_{routing_code}"
 
         elif "addressingSuffix" in vals:
-            type = "suffix"
+            dir_type = "suffix"
             suffix = vals["addressingSuffix"]
             if not isinstance(suffix, str):
                 raise RuntimeError("Value of 'addressingSuffix' must be a string")
@@ -748,7 +755,7 @@ def get_directory_lines_parsed(
                 )
             expected_identifier = f"{siren}_{suffix}"
         elif dir_siret:
-            type = "siret"
+            dir_type = "siret"
             if siret_parsed.get("b2g_commitment_required"):
                 logger.info(
                     f"SIRET directory line {identifier} forced to "
@@ -771,16 +778,16 @@ def get_directory_lines_parsed(
                 state = "disabled"
             expected_identifier = f"{siren}_{dir_siret}"
         else:
-            type = "siren"
+            dir_type = "siren"
             expected_identifier = siren
         if expected_identifier != identifier:
             raise RuntimeError(
-                f"Directory line {identifier} type {type} was expected to be "
+                f"Directory line {identifier} type {dir_type} was expected to be "
                 f"{expected_identifier}"
             )
 
         new_vals = {
-            "type": type,
+            "type": dir_type,
             "siren": siren,
             "siret": dir_siret,
             "suffix": suffix,
